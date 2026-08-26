@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrevista de Posicionamento</title>
+<style>
+  :root{
+    --bg:#f7f3ee; --card:#fffdf9; --ink:#2f2b29; --muted:#8c817a;
+    --line:#e8ded6; --accent:#8d7770; --accent2:#6e5a54; --soft:#eee7e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#ddd7d1;font-family:Georgia,"Times New Roman",serif;color:var(--ink)}
+  .app{max-width:760px;min-height:100vh;margin:auto;background:var(--bg);display:flex;flex-direction:column}
+  header{padding:22px 24px 14px;border-bottom:1px solid var(--line);background:rgba(255,253,249,.9);position:sticky;top:0;z-index:2}
+  .brand{font-size:12px;letter-spacing:3px;font-weight:700;color:var(--accent2);margin-bottom:16px}
+  .headrow{display:flex;justify-content:space-between;gap:12px;align-items:end}
+  h1{font-size:28px;line-height:1.05;margin:0;font-weight:600}
+  .stage{font:600 11px/1.25 Arial,sans-serif;letter-spacing:1.2px;color:var(--accent2);background:var(--soft);padding:9px 11px;border-radius:18px;text-align:center;white-space:nowrap}
+  main{flex:1;padding:42px 28px 34px;display:flex;flex-direction:column}
+  .label{text-align:center;font:600 11px Arial,sans-serif;letter-spacing:2px;color:var(--muted);margin:12px 0 26px}
+  .question{text-align:center;font-size:27px;line-height:1.3;max-width:650px;margin:0 auto 34px}
+  .question em{color:#9b665d}
+  .voiceWrap{display:flex;justify-content:center;margin:5px 0 16px}
+  .voice{
+    width:118px;height:118px;border-radius:50%;border:0;background:#403a37;color:white;
+    box-shadow:0 0 0 10px rgba(141,119,112,.12);cursor:pointer;font-size:30px;
+    display:flex;align-items:center;justify-content:center;transition:.2s
+  }
+  .voice.listening{background:#9b665d;box-shadow:0 0 0 12px rgba(155,102,93,.15),0 0 0 24px rgba(155,102,93,.07)}
+  .hint{text-align:center;color:var(--muted);font:14px Arial,sans-serif;min-height:20px}
+  .answer{margin:28px auto 0;max-width:620px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;font:16px/1.5 Arial,sans-serif;color:#514945;min-height:78px}
+  .answer:empty:before{content:"Sua resposta aparecerá aqui…";color:#b5aaa2}
+  .actions{display:flex;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  button.secondary,.next{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 18px;cursor:pointer;font:600 13px Arial,sans-serif}
+  .next{background:var(--accent2);color:#fff;border-color:var(--accent2);min-width:150px}
+  .insight{margin:28px auto 0;max-width:620px;width:100%;background:#f0e9e3;border-radius:18px;padding:16px 18px;font:14px/1.5 Arial,sans-serif;color:#5d514b;display:none}
+  .insight strong{display:block;margin-bottom:5px;color:#6e5a54}
+  .footer{padding:0 28px 28px;text-align:center;color:#a1948c;font:12px Arial,sans-serif}
+  .dots{display:flex;justify-content:center;gap:7px;margin-bottom:12px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#d5cbc4}.dot.on{background:#806b64;width:20px;border-radius:6px}
+  .done{display:none;text-align:center;padding:30px 10px}
+  .done h2{font-size:32px;margin:0 0 14px}.done p{font:16px/1.6 Arial,sans-serif;color:#665b56}
+  .summary{margin:24px auto;max-width:620px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;font:14px/1.6 Arial,sans-serif}
+  @media(max-width:600px){header{padding:18px 18px 12px}main{padding:28px 18px}.question{font-size:23px}.stage{font-size:10px}.voice{width:104px;height:104px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">POSICIONAMENTO</div>
+  <div class="headrow">
+    <h1>Entrevista de<br>Posicionamento</h1>
+    <div class="stage" id="stage">ETAPA 1 DE 6<br>• VOZ</div>
+  </div>
+</header>
+
+<main id="interview">
+  <div class="label">ELA ESTÁ OUVINDO</div>
+  <div class="question" id="question"></div>
+  <div class="voiceWrap">
+    <button class="voice" id="voiceBtn" aria-label="Falar">▮▮▮</button>
+  </div>
+  <div class="hint" id="hint">Toque para responder por voz</div>
+  <div class="answer" id="answer"></div>
+  <div class="actions">
+    <button class="secondary" id="typeBtn">Prefiro digitar</button>
+    <button class="next" id="nextBtn">Continuar</button>
+  </div>
+  <div class="insight" id="insight"></div>
+</main>
+
+<div class="done" id="done">
+  <h2>Você chegou ao fim.</h2>
+  <p>Agora a sua história começa a virar posicionamento.</p>
+  <div class="summary" id="summary"></div>
+  <button class="next" onclick="location.reload()">Refazer entrevista</button>
+</div>
+
+<div class="footer">
+  <div class="dots" id="dots"></div>
+  Uma conversa, não um formulário.
+</div>
+
+<script>
+const stages = [
+ {title:"A ORIGEM", q:'“Sem enrolação. Quantos anos essa marca tem — ou ainda é só uma ideia que você vive adiando?”'},
+ {title:"A VIRADA", q:'“O que aconteceu na sua vida que fez você decidir: agora eu vou fazer isso do meu jeito?”'},
+ {title:"A VERDADE", q:'“O que você se recusa a fazer, mesmo que todo mundo diga que é o caminho certo para vender mais?”'},
+ {title:"A MULHER", q:'“Quando você pensa na cliente que você realmente quer atrair, como ela quer se sentir depois de passar pela sua marca?”'},
+ {title:"A IMAGEM", q:'“Se a sua marca pudesse entrar em uma sala antes de você, o que as pessoas perceberiam sobre ela sem você precisar explicar nada?”'},
+ {title:"O FUTURO", q:'“Daqui a alguns anos, quando essa marca estiver exatamente onde você quer, o que você vai ter construído que hoje ainda parece impossível?”'}
+];
+
+let i=0, answers=[];
+const q=document.getElementById('question'), answer=document.getElementById('answer');
+const hint=document.getElementById('hint'), stage=document.getElementById('stage');
+const voiceBtn=document.getElementById('voiceBtn'), insight=document.getElementById('insight');
+
+function render(){
+  const s=stages[i];
+  q.innerHTML=s.q.replace(/(Sem enrolação\.|agora eu vou fazer isso do meu jeito|se recusa a fazer|quer atrair|pudessem entrar em uma sala|Daqui a alguns anos)/gi,'<em>$1</em>');
+  stage.innerHTML=`ETAPA ${i+1} DE ${stages.length}<br>• VOZ`;
+  answer.textContent=answers[i]||'';
+  insight.style.display='none';
+  document.getElementById('dots').innerHTML=stages.map((_,n)=>`<span class="dot ${n===i?'on':''}"></span>`).join('');
+}
+render();
+
+function showInsight(text){
+  insight.innerHTML='<strong>O que estou percebendo</strong>'+text;
+  insight.style.display='block';
+}
+function localInsight(t){
+  t=t.toLowerCase();
+  if(/liberdade|autonomia|independ|meu jeito|satisfação|clt/.test(t)) return 'Liberdade e autonomia parecem ter um peso importante na origem dessa marca.';
+  if(/medo|vergonha|adiar|procrast|insegur/.test(t)) return 'Existe uma tensão importante entre o que você quer construir e o que ainda está te segurando.';
+  if(/mulher|cliente|sentir|autoestima|confian|confort/.test(t)) return 'A experiência emocional da cliente parece ser tão importante quanto o produto ou serviço.';
+  if(/elegan|sofistic|autênt|verdad|original/.test(t)) return 'Autenticidade e uma identidade própria aparecem como possíveis códigos fortes da marca.';
+  return 'Tem algo importante nessa resposta. Vou levar isso para as próximas perguntas, porque posicionamento nasce dos padrões da sua própria história.';
+}
+
+let recognition=null, listening=false;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition(); recognition.lang='pt-BR'; recognition.interimResults=true; recognition.continuous=false;
+ recognition.onstart=()=>{listening=true;voiceBtn.classList.add('listening');hint.textContent='Ouvindo você agora…'};
+ recognition.onend=()=>{listening=false;voiceBtn.classList.remove('listening');hint.textContent='Toque para responder por voz'};
+ recognition.onresult=e=>{
+   let txt=''; for(let r of e.results) txt+=r[0].transcript;
+   answer.textContent=txt;
+ };
+}else{
+ hint.textContent='Seu navegador não liberou voz. Use “Prefiro digitar”.';
+}
+
+voiceBtn.onclick=()=>{
+ if(!recognition){answer.focus(); return;}
+ if(listening) recognition.stop(); else {answer.contentEditable='true'; recognition.start();}
+};
+
+document.getElementById('typeBtn').onclick=()=>{
+ answer.contentEditable='true'; answer.focus(); hint.textContent='Digite sua resposta aqui';
+};
+
+document.getElementById('nextBtn').onclick=()=>{
+ const text=answer.textContent.trim();
+ if(!text){hint.textContent='Me conta isso primeiro. Pode falar ou digitar.'; return;}
+ answers[i]=text;
+ showInsight(localInsight(text));
+ if(i<stages.length-1){
+   setTimeout(()=>{i++;render();},700);
+ }else{
+   document.getElementById('interview').style.display='none';
+   document.getElementById('done').style.display='block';
+   document.getElementById('summary').innerHTML=answers.map((a,n)=>`<p><b>${stages[n].title}</b><br>${escapeHtml(a)}</p>`).join('');
+ }
+};
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+</script>
+</body>
+</html>
